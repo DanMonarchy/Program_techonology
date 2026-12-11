@@ -1,24 +1,32 @@
-# Program_techonology
+# Практические задания по C# (LINQ) — Варианты 6–10
 
-==============================================================================
+## Общий метод вывода
 
-static void Print<T>(string title, IEnumerable<T> items)
+```csharp
+static void Print(string title, IEnumerable items)
 {
     Console.WriteLine(title);
     foreach (var item in items)
         Console.WriteLine(item);
     Console.WriteLine();
 }
+```
 
-ВАРИАНТ 6
-=========
+---
 
---- Вызовы ---
+## Вариант 6
+
+### Вызовы
+
+```csharp
 Print("Задача 1", GetPopularProducts(orders));
 Print("Задача 2", GetCustomerLevels(customers));
+```
 
---- Функции ---
-static IEnumerable<ProductPopularity> GetPopularProducts(List<Order> orders)
+### Функции
+
+```csharp
+static IEnumerable GetPopularProducts(List<Order> orders)
 {
     return orders
         .SelectMany(o => o.Items.Select(i => new { OrderId = o.Id, Name = i.Product.Name, i.Quantity }))
@@ -34,22 +42,31 @@ static IEnumerable<ProductPopularity> GetPopularProducts(List<Order> orders)
         .ThenBy(p => p.Product);
 }
 
-static IEnumerable<CustomerLevel> GetCustomerLevels(List<Customer> customers)
+static IEnumerable GetCustomerLevels(List<Customer> customers)
 {
     return from c in customers
            where c.Age >= 18
            let total = c.Orders.Sum(o => o.Total)
            let level = total > 100000 ? "VIP" : "обычный"
            orderby total descending
-           select new CustomerLevel { Name = c.Name, Total = total, Level = level };
+           select new CustomerLevel
+           {
+               Name = c.Name,
+               Total = total,
+               Level = level
+           };
 }
+```
 
---- Классы ---
+### Классы
+
+```csharp
 public class ProductPopularity
 {
     public string Product { get; set; } = "";
     public int UnitsSold { get; set; }
     public int OrdersCount { get; set; }
+
     public override string ToString() => $"{Product}: продано {UnitsSold}, заказов {OrdersCount}";
 }
 
@@ -58,18 +75,26 @@ public class CustomerLevel
     public string Name { get; set; } = "";
     public decimal Total { get; set; }
     public string Level { get; set; } = "";
+
     public override string ToString() => $"{Name}: сумма {Total:F0}, уровень {Level}";
 }
+```
 
-ВАРИАНТ 7
-==========
+---
 
---- Вызовы ---
+## Вариант 7
+
+### Вызовы
+
+```csharp
 Print("Задача 1", GetCityRoster(customers));
 Print("Задача 2", GetAccessoryOrders(orders, customers));
+```
 
---- Функции ---
-static IEnumerable<CityRoster> GetCityRoster(List<Customer> customers)
+### Функции
+
+```csharp
+static IEnumerable GetCityRoster(List<Customer> customers)
 {
     return customers
         .GroupBy(c => c.City)
@@ -82,7 +107,7 @@ static IEnumerable<CityRoster> GetCityRoster(List<Customer> customers)
         });
 }
 
-static IEnumerable<AccessoryOrder> GetAccessoryOrders(List<Order> orders, List<Customer> customers)
+static IEnumerable GetAccessoryOrders(List<Order> orders, List<Customer> customers)
 {
     return from o in orders
            join c in customers on o.CustomerId equals c.Id
@@ -90,14 +115,23 @@ static IEnumerable<AccessoryOrder> GetAccessoryOrders(List<Order> orders, List<C
            let accSum = accItems.Sum(i => i.Quantity * i.UnitPrice)
            where accSum >= 5000
            orderby accSum descending
-           select new AccessoryOrder { OrderId = o.Id, Customer = c.Name, AccessoriesSum = accSum };
+           select new AccessoryOrder
+           {
+               OrderId = o.Id,
+               Customer = c.Name,
+               AccessoriesSum = accSum
+           };
 }
+```
 
---- Классы ---
+### Классы
+
+```csharp
 public class CityRoster
 {
     public string City { get; set; } = "";
     public string Names { get; set; } = "";
+
     public override string ToString() => $"{City}: {Names}";
 }
 
@@ -106,18 +140,26 @@ public class AccessoryOrder
     public int OrderId { get; set; }
     public string Customer { get; set; } = "";
     public decimal AccessoriesSum { get; set; }
+
     public override string ToString() => $"Заказ {OrderId}, {Customer}: аксессуаров на {AccessoriesSum:F0}";
 }
+```
 
-ВАРИАНТ 8
-==========
+---
 
---- Вызовы ---
+## Вариант 8
+
+### Вызовы
+
+```csharp
 Print("Задача 1", GetAgeGroups(customers));
 Print("Задача 2", GetPricyPositionOrders(customers));
+```
 
---- Функции ---
-static IEnumerable<AgeGroupStat> GetAgeGroups(List<Customer> customers)
+### Функции
+
+```csharp
+static IEnumerable GetAgeGroups(List<Customer> customers)
 {
     return customers
         .GroupBy(c => c.Age < 18 ? "до 18" : c.Age <= 35 ? "18-35" : "старше 35")
@@ -130,7 +172,7 @@ static IEnumerable<AgeGroupStat> GetAgeGroups(List<Customer> customers)
         .OrderByDescending(s => s.CustomersCount);
 }
 
-static IEnumerable<OrderAverage> GetPricyPositionOrders(List<Customer> customers)
+static IEnumerable GetPricyPositionOrders(List<Customer> customers)
 {
     return from c in customers
            from o in c.Orders
@@ -144,13 +186,17 @@ static IEnumerable<OrderAverage> GetPricyPositionOrders(List<Customer> customers
                AveragePositionPrice = avgPosition
            };
 }
+```
 
---- Классы ---
+### Классы
+
+```csharp
 public class AgeGroupStat
 {
     public string Group { get; set; } = "";
     public int CustomersCount { get; set; }
     public double AverageAge { get; set; }
+
     public override string ToString() => $"{Group}: клиентов {CustomersCount}, средний возраст {AverageAge:F2}";
 }
 
@@ -159,19 +205,26 @@ public class OrderAverage
     public string Customer { get; set; } = "";
     public int OrderId { get; set; }
     public decimal AveragePositionPrice { get; set; }
+
     public override string ToString() => $"{Customer}, заказ {OrderId}: средняя позиция {AveragePositionPrice:F2}";
 }
+```
 
+---
 
-ВАРИАНТ 9
-=========
+## Вариант 9
 
---- Вызовы ---
+### Вызовы
+
+```csharp
 Print("Задача 1", GetRepeatCustomers(orders));
 Print("Задача 2", GetDiscountedProducts(products));
+```
 
---- Функции ---
-static IEnumerable<RepeatCustomer> GetRepeatCustomers(List<Order> orders)
+### Функции
+
+```csharp
+static IEnumerable GetRepeatCustomers(List<Order> orders)
 {
     return orders
         .GroupBy(o => o.Customer.Name)
@@ -194,7 +247,7 @@ static IEnumerable<RepeatCustomer> GetRepeatCustomers(List<Order> orders)
         });
 }
 
-static IEnumerable<DiscountInfo> GetDiscountedProducts(List<Product> products)
+static IEnumerable GetDiscountedProducts(List<Product> products)
 {
     return from p in products
            where p.Price > 5000
@@ -209,8 +262,11 @@ static IEnumerable<DiscountInfo> GetDiscountedProducts(List<Product> products)
                Discount = discount
            };
 }
+```
 
---- Классы ---
+### Классы
+
+```csharp
 public class RepeatCustomer
 {
     public string Customer { get; set; } = "";
@@ -218,8 +274,8 @@ public class RepeatCustomer
     public DateTime FirstOrder { get; set; }
     public DateTime LastOrder { get; set; }
     public int DaysBetween { get; set; }
-    public override string ToString() =>
-        $"{Customer}: заказов {OrdersCount}, с {FirstOrder:dd.MM.yyyy} по {LastOrder:dd.MM.yyyy} ({DaysBetween} дн.)";
+
+    public override string ToString() => $"{Customer}: заказов {OrdersCount}, с {FirstOrder:dd.MM.yyyy} по {LastOrder:dd.MM.yyyy} ({DaysBetween} дн.)";
 }
 
 public class DiscountInfo
@@ -228,23 +284,29 @@ public class DiscountInfo
     public string Category { get; set; } = "";
     public decimal Discounted { get; set; }
     public decimal Discount { get; set; }
-    public override string ToString() =>
-        $"{Product} ({Category}): со скидкой {Discounted:F0}, скидка {Discount:F0}";
+
+    public override string ToString() => $"{Product} ({Category}): со скидкой {Discounted:F0}, скидка {Discount:F0}";
 }
+```
 
+---
 
-==========
-ВАРИАНТ 10
---- Вызовы ---
+## Вариант 10
+
+### Вызовы
+
+```csharp
 Print("Задача 1", GetProductsPage(products));
 Print("Задача 2", GetRareCustomers(customers, orders));
+```
 
---- Функции ---
-static IEnumerable<ProductPrice> GetProductsPage(List<Product> products)
+### Функции
+
+```csharp
+static IEnumerable GetProductsPage(List<Product> products)
 {
     const int pageSize = 3;
     const int page = 2;
-
     return products
         .OrderByDescending(p => p.Price)
         .ThenBy(p => p.Name)
@@ -258,7 +320,7 @@ static IEnumerable<ProductPrice> GetProductsPage(List<Product> products)
         });
 }
 
-static IEnumerable<CustomerOrders> GetRareCustomers(List<Customer> customers, List<Order> orders)
+static IEnumerable GetRareCustomers(List<Customer> customers, List<Order> orders)
 {
     return from c in customers
            join o in orders on c.Id equals o.CustomerId into customerOrders
@@ -273,13 +335,17 @@ static IEnumerable<CustomerOrders> GetRareCustomers(List<Customer> customers, Li
                Total = total
            };
 }
+```
 
---- Классы ---
+### Классы
+
+```csharp
 public class ProductPrice
 {
     public string Product { get; set; } = "";
     public string Category { get; set; } = "";
     public decimal Price { get; set; }
+
     public override string ToString() => $"{Product} ({Category}): {Price:F0}";
 }
 
@@ -288,7 +354,7 @@ public class CustomerOrders
     public string Customer { get; set; } = "";
     public int OrdersCount { get; set; }
     public decimal Total { get; set; }
+
     public override string ToString() => $"{Customer}: заказов {OrdersCount}, сумма {Total:F0}";
 }
-
-
+```
